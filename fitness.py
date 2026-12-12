@@ -6,6 +6,7 @@ Run:  python fitness.py --sex male --age 30 --weight 70 --height 175 --activity 
 from __future__ import annotations
 
 import argparse
+import math
 
 ACTIVITY = {  # standard activity multipliers used with BMR to estimate TDEE
     "sedentary": 1.2,
@@ -17,8 +18,8 @@ ACTIVITY = {  # standard activity multipliers used with BMR to estimate TDEE
 
 
 def _positive(name: str, value: float) -> None:
-    if not isinstance(value, (int, float)) or value <= 0:
-        raise ValueError(f"{name} must be a positive number")
+    if not isinstance(value, (int, float)) or value <= 0 or not math.isfinite(value):
+        raise ValueError(f"{name} must be a positive finite number")
 
 
 def bmi(weight_kg: float, height_cm: float) -> float:

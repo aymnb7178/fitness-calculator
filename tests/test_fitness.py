@@ -27,6 +27,16 @@ class TestFitness(unittest.TestCase):
         self.assertAlmostEqual(tdee(1600, "sedentary"), 1920)
         self.assertEqual(set(ACTIVITY), {"sedentary", "light", "moderate", "active", "very_active"})
 
+    def test_non_finite_measurements_are_rejected(self):
+        for value in (float("nan"), float("inf"), float("-inf")):
+            for field in ("weight", "height"):
+                with self.subTest(value=value, field=field):
+                    weight, height = (value, 175) if field == "weight" else (70, value)
+                    with self.assertRaisesRegex(ValueError, "positive finite number"):
+                        bmi(weight, height)
+                    with self.assertRaisesRegex(ValueError, "positive finite number"):
+                        bmr("male", 30, weight, height)
+
     def test_invalid_inputs(self):
         for bad in (lambda: bmi(0, 170), lambda: bmi(70, -1), lambda: bmr("x", 30, 70, 170),
                     lambda: bmr("male", 0, 70, 170), lambda: tdee(1500, "couch")):
